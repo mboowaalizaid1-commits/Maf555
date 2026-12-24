@@ -35,7 +35,7 @@ window.Words = (function () {
     friend: ['{f} okay?', 'Why {f} loud?'], last: ['Is it bath time?', 'Hold my hand?'], free: ['Bye bye! Bye bye!'],
     petted: ['But... you do pats?', 'More pats? No?'], again: ['No more owie. Please.'], youFreed: ['Hi! You nice one!'], youSpared: ['You stop again?'], regular: ['Is me! Is me!'],
     hope: ['All done?', 'Owie all gone? Up?', 'Hold hand?'], betrayed: ['You said ALL DONE', 'NOOO'], pause: ['...all done?', 'Want go home.'], comfort: ['I kiss it better, {f}.', 'You have my blankie.'],
-    reachHalf: ['Mine. That mine.', 'Put back on?'], petHurt: ['...pats?', 'You sorry?'], overGrinder: ['Is it a slide?', 'Dark in there.'], volunteer: ['{f}? {f}!! Come back!', 'Me go too! Me go with {f}!'],
+    reachHalf: ['Mine. That mine.', 'Put back on?'], petHurt: ['...pats?', 'You sorry?'], lost: ['{f} all gone?', 'Where {f} go?', 'Turn it off now. Give {f} back.'], overGrinder: ['Is it a slide?', 'Dark in there.'], volunteer: ['{f}? {f}!! Come back!', 'Me go too! Me go with {f}!'],
     spared: ['All done. All done. Up?'], misses: ['Where {f}?', 'When {f} come back?'], sewn: ['Itchy.'], leftover: ['Me too?'] };
 
   const shared = {
@@ -69,6 +69,7 @@ window.Words = (function () {
     reachHalf: ['That was my waving side.', 'Can I... keep it?', "It's still warm.", 'My foot fell asleep. ...Oh.', "Don't throw it away. Please."],
     petHurt: ['...Why are you being nice now?', "You're not going to... okay. Okay.", 'That spot. That spot is okay.', "I forgive you. I'm still scared. But I forgive you."],
     overGrinder: ["What's in there?", 'I can see the bottom. I can see the BOTTOM.', "Don't let go. Please don't let go.", "I'll fit! I'll make myself fit!"],
+    lost: ['{f}? ...{f}?', "They're not coming back, are they.", 'I told {f} it would be fine.', 'It should have been me.'],
     volunteer: ['Take ME! Not {f}!', "{f} is little! I'm bigger, take me!", 'NO! {f}! I was supposed to go first!'],
     backSpared: ["You stopped. I tell that story a lot.", 'My scar tickles when you come near.'],
     misses: ['I saved {f} a seat.', 'Have you seen {f}? They went with you last time.', '{f} would have loved this tin.', "{f}'s mum keeps asking me.", "I still say good night to {f}."]
