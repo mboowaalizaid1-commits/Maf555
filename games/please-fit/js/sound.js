@@ -93,13 +93,21 @@ window.Sound = (function () {
   S.purr = safe((pitch = 1) => { tone(now(), 'triangle', 190 * pitch, 260 * pitch, .3, .16, .06); });
   S.pick = safe(() => { const t = now(); tone(t, 'sine', 210, 470, .1, .22); noise(t, .06, 'lowpass', 900, 300, 1, .12); });
   S.turn = safe(() => { noise(now(), .12, 'bandpass', 500, 1500, 2, .14, .03); });
-  S.place = safe(() => { const t = now(); tone(t, 'sine', 170, 62, .16, .6); noise(t, .09, 'lowpass', 1300, 250, 1, .3); tone(t + .05, 'triangle', 520, 640, .09, .1); });
+  /* n = how many went in quickly in a row; each one rings a little higher */
+  S.place = safe((n = 1) => { const t = now(); if (n > 1) { const f = 523 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][Math.min(9, n - 1)] / 12); tone(t + .04, 'triangle', f, f, .22, .2); tone(t + .1, 'sine', f * 2, f * 2, .2, .09); } tone(t, 'sine', 170, 62, .16, .6); noise(t, .09, 'lowpass', 1300, 250, 1, .3); tone(t + .05, 'triangle', 520, 640, .09, .1); });
   S.bad = safe(() => { const t = now(); tone(t, 'triangle', 190, 130, .13, .24); });
   S.tap = safe(() => tone(now(), 'triangle', 620, 760, .05, .1));
   S.squelch = safe((v = 1) => { const t = now(); noise(t, rnd(.1, .2), 'bandpass', rnd(300, 650), rnd(900, 1700), 4, .6 * v, .02); noise(t + .03, .16, 'lowpass', 520, 130, 6, .5 * v); tone(t, 'sine', rnd(120, 180), 60, .15, .3 * v); });
   S.crack = safe((v = 1) => { let t = now(); for (let i = 0; i < 4; i++) { noise(t, .025, 'highpass', 1700, 900, 1, .75 * v, .001); tone(t, 'square', rnd(260, 420), 90, .03, .2 * v, .001); t += rnd(.012, .05); } });
   S.snap = safe(() => { const t = now(); tone(t, 'triangle', rnd(700, 1100), 200, .07, .22, .001); noise(t, .03, 'highpass', 2500, 1500, 1, .2, .001); });
   S.rasp = safe((v = 1) => { const t = now(); noise(t, .1, 'bandpass', rnd(1500, 2100), rnd(2300, 3000), 3, .34 * v, .015); noise(t, .1, 'bandpass', 420, 300, 5, .4 * v, .01); });
+  S.snip = safe(() => { const t = now(); noise(t, .07, 'highpass', 2600, 5200, 2, .26, .004); noise(t + .07, .03, 'highpass', 4200, 2600, 2, .5, .001); tone(t + .07, 'triangle', 2300, 1500, .04, .12, .001); S.squelch(.6); });
+  S.slash = safe(() => { const t = now(); noise(t, .13, 'bandpass', 5200, 1900, 3, .4, .01); tone(t, 'sine', 3400, 2600, .1, .04, .004); S.squelch(.7); });
+  S.creak = safe((v = 1) => { const t = now(); tone(t, 'sawtooth', rnd(150, 210), rnd(230, 320), .16, .09 * v, .03); S.squelch(.35 * v); });
+  S.lift = safe(() => { const t = now(); noise(t, .5, 'lowpass', 200, 900, 1, .14, .2); });
+  S.drop = safe(() => { const t = now(); noise(t, .12, 'bandpass', 900, 3600, 2, .3, .06); });
+  S.clang = safe(() => { const t = now(); [410, 973, 1621].forEach((f, i) => tone(t, 'triangle', f, f * .98, .7 - i * .15, .22 / (i + 1), .001)); S.chop(); });
+  S.parcel = safe(() => { const t = now(); [392, 523, 659, 784, 1047].forEach((f, i) => { tone(t + i * .07, 'triangle', f, f, .3, .2); tone(t + i * .07 + .03, 'sine', f * 2, f * 2, .2, .06); }); });
   S.chop = safe(() => { const t = now(); tone(t, 'sine', 140, 38, .26, 1); noise(t, .05, 'highpass', 3000, 1200, 1, .4, .001); S.squelch(1.2); });
   S.drip = safe(() => tone(now(), 'sine', rnd(700, 1100), rnd(1300, 1700), .05, .035));
   S.splat = safe((v = .5) => noise(now(), .09, 'lowpass', 1100, 200, 2, .35 * v));

@@ -36,6 +36,7 @@ window.Words = (function () {
     petted: ['But... you do pats?', 'More pats? No?'], again: ['No more owie. Please.'], youFreed: ['Hi! You nice one!'], youSpared: ['You stop again?'], regular: ['Is me! Is me!'],
     hope: ['All done?', 'Owie all gone? Up?', 'Hold hand?'], betrayed: ['You said ALL DONE', 'NOOO'], pause: ['...all done?', 'Want go home.'], comfort: ['I kiss it better, {f}.', 'You have my blankie.'],
     reachHalf: ['Mine. That mine.', 'Put back on?'], petHurt: ['...pats?', 'You sorry?'], lost: ['{f} all gone?', 'Where {f} go?', 'Turn it off now. Give {f} back.'], overGrinder: ['Is it a slide?', 'Dark in there.'], volunteer: ['{f}? {f}!! Come back!', 'Me go too! Me go with {f}!'],
+    beg: ['Me? Me go home?', 'Up? Pick up?'], broke: ['No hearts? I has one. Here.', 'Up? ...No up?'], sendoff: ['Bye bye {f}! Come back!'], gift: ['I bringed you this.'], tool_scissors: ['Snip snip! Arts and crafts!'], tool_guillotine: ['Is it a swing?'], tool_wire: ['String!'],
     spared: ['All done. All done. Up?'], misses: ['Where {f}?', 'When {f} come back?'], sewn: ['Itchy.'], leftover: ['Me too?'] };
 
   const shared = {
@@ -56,6 +57,7 @@ window.Words = (function () {
     backFit: ['Back in the box! Good times.', "Oh, it's you. Good."],
     fearful: ['We\'ve heard about you.', 'Is it true? About the grinder?', "Nobody make eye contact."],
     trusting: ['They say you find the kind way.', "We're safe with this one."],
+    boneSaw: ['That one goes through ME?', 'Nothing goes through bone. ...Right?'],
     begin: ['Friends stick together.', '{f} and me. Always.'],
     /* the ones that are meant to hurt */
     petted: ['But... you petted me.', 'You had such warm hands before.', 'You said I was good. With your hand. You did.', 'Is this because I liked it too much?'],
@@ -70,6 +72,22 @@ window.Words = (function () {
     petHurt: ['...Why are you being nice now?', "You're not going to... okay. Okay.", 'That spot. That spot is okay.', "I forgive you. I'm still scared. But I forgive you."],
     overGrinder: ["What's in there?", 'I can see the bottom. I can see the BOTTOM.', "Don't let go. Please don't let go.", "I'll fit! I'll make myself fit!"],
     lost: ['{f}? ...{f}?', "They're not coming back, are they.", 'I told {f} it would be fine.', 'It should have been me.'],
+    /* a heart has to be spent on somebody */
+    beg: ['Me. Please. Pick me.', "I'll be so good. I'll be so quiet.", 'I have people waiting for me.', "If it's me or {f}... no. Don't make me say it.", 'Is it my turn to go home?'],
+    broke: ['You ran out. On me.', "It's all right. You'd have let me go if you could. Right?", 'Not even one left? Check again. Please check again.', 'You spent them on HATS?'],
+    sendoff: ['Go, {f}! Go! Don\'t look back!', "I'm glad it was {f}. I am. I'm glad.", 'Tell them about me, {f}.', 'Wait. What about me?'],
+    gift: ['You let me go. I brought you this.', 'I saved up. It\'s for you.', 'I owed you one. {n} always pays back.'],
+    /* first sight of whatever is in your hand */
+    tool_scissors: ['Those are for PAPER.', "You're not supposed to run with... oh no. Oh no."],
+    tool_razor: ['I just need a trim. A TRIM.', "That's very shiny. Why is it so shiny?"],
+    tool_cleaver: ['That is for vegetables. I am not a vegetable.', "It's bigger than my whole head."],
+    tool_wire: ['What\'s the string for?', 'I am not CHEESE.'],
+    tool_hands: ['Oh, no blade! Oh good. ...Why are you holding me like that?', 'Gloves? Why gloves?'],
+    tool_axe: ['That is for TREES.', "You're going to need how much of a run-up?"],
+    tool_bonesaw: ['That\'s a hospital one. Are you a doctor? ARE YOU A DOCTOR?', 'It goes through bone. It says so on the side.'],
+    tool_chainsaw: ['WHY DO YOU OWN THAT', "You can't be serious. Turn it OFF."],
+    tool_guillotine: ['Is that a window?', 'At least it\'s quick. It is quick, right?'],
+    tool_saw: ['It\'s the rusty one. It\'s always the rusty one.'],
     volunteer: ['Take ME! Not {f}!', "{f} is little! I'm bigger, take me!", 'NO! {f}! I was supposed to go first!'],
     backSpared: ["You stopped. I tell that story a lot.", 'My scar tickles when you come near.'],
     misses: ['I saved {f} a seat.', 'Have you seen {f}? They went with you last time.', '{f} would have loved this tin.', "{f}'s mum keeps asking me.", "I still say good night to {f}."]

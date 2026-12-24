@@ -199,8 +199,27 @@
     }
   }
 
+  /* ---------- how hard, for whom ----------
+     d runs from 0 (gentle) to 10 (brutal). `skill` is the player's own number on the same
+     scale: it goes up when levels come easily and down when they do not. */
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const LEVELS = ['Gentle', 'Fair', 'Tricky', 'Mean', 'Brutal'];
+  const grade = d => Math.min(4, Math.floor(clamp(d, 0, 10) / 2));
+  const usual = n => clamp(.6 + n * .17, 0, 7);              // where an average player is by level n
+  const WAVE = [.3, 1.3, -1.6, .6, 1.9, -1.1];               // push, push harder, breathe
+  const target = (n, skill) => clamp(skill + (n > 5 ? WAVE[n % WAVE.length] : 0), 0, 10);
+  /* a fair time for a level, in seconds */
+  const par = L => 10 + L.pieces.length * 7 + L.board.w * L.board.h * .7 + (L.cuts ? 14 : 0) + (L.mod === 'runners' || L.mod === 'night' ? 12 : 0);
+  /* run: {time, par, hints, tries, d}. Beating something harder than your skill counts for more. */
+  function learn(skill, run) {
+    const t = run.time / run.par, over = clamp((run.d - skill) * .18, -.3, .4);
+    let up = t < .45 ? .75 : t < .8 ? .5 : t < 1.4 ? .25 : t < 2.4 ? -.1 : -.45;
+    if (up > 0) up += over;
+    return clamp(skill + clamp(up - (run.hints || 0) * .35 - (run.tries || 0) * .45, -1.3, 1), 0, 10);
+  }
+
   /* What each level asks for. The first ten teach; after that it keeps mixing. */
-  function recipe(n, r) {
+  function recipe(n, r, d) {
     const fixed = {
       1: { w: 3, h: 3, need: 0, spare: 0, decoys: 0, lo: 2, hi: 4 },
       2: { w: 4, h: 3, need: 0, spare: 0, decoys: 1, lo: 3, hi: 4 },
@@ -213,24 +232,29 @@
       9: { w: 5, h: 5, need: 0, spare: 1, decoys: 2, lo: 3, hi: 5, mod: 'night' },
       10: { w: 5, h: 5, need: 2, spare: 0, decoys: 1, lo: 3, hi: 5, mod: 'big' }
     };
-    if (fixed[n]) return fixed[n];
-    const tier = Math.min(4, Math.floor((n - 11) / 8));
-    const sizes = [[[5, 5], [5, 4], [6, 4]], [[5, 5], [6, 5], [6, 4]], [[6, 5], [5, 5], [6, 6]], [[6, 6], [6, 5], [7, 5]], [[6, 6], [7, 5], [7, 6], [5, 5]]][tier];
+    if (fixed[n]) {
+      const q = { ...fixed[n] };
+      if (n > 5 && d < 1.2) { q.w = q.mod === 'big' ? 5 : 4; q.decoys = 1; }
+      if (n > 5 && d > 3.5 && q.mod !== 'big') { q.w = 6; if (d > 5) q.decoys++; }
+      return q;
+    }
+    const g = grade(d), sizes = [[[4, 4], [5, 4]], [[5, 4], [5, 5], [6, 4]], [[5, 5], [6, 5], [6, 4]], [[6, 5], [6, 6], [7, 5]], [[6, 6], [7, 5], [7, 6]]][g];
     const [w, h] = r.pick(sizes);
-    if (n % 10 === 0) return { w: 5 + (tier > 1), h: 5, need: 2, spare: tier > 2 ? 1 : 0, decoys: 1 + (tier > 0), lo: 3, hi: 5, mod: 'big' };
+    if (n % 10 === 0) return { w: 5 + (g > 2), h: 5, need: 2, spare: g < 1 || g > 3 ? 1 : 0, decoys: 1 + (g > 1), lo: 3, hi: 5, mod: 'big' };
     const mod = r.pick(['plain', 'runners', 'bones', 'night', 'rush', 'plain', 'baby']);
     const beat = n % 4; // tense, breather, tense, choice
-    const need = beat === 1 ? 0 : beat === 3 ? (tier > 1 ? 2 : 1) : beat === 0 ? 0 : 1;
+    const need = beat === 1 || beat === 0 ? 0 : beat === 3 && g > 2 ? 2 : 1;
     return {
-      w, h, need, spare: need ? 0 : 1 + (r() < .3), decoys: r.int(1, 2 + (tier > 1)), lo: 3, hi: tier > 2 ? 6 : 5,
-      holes: r() < .45 ? r.int(1, 2 + (tier > 2)) : 0, mod: mod === 'baby' ? 'plain' : mod, baby: mod === 'baby' || r() < .2
+      w, h, need, spare: need ? (g < 1 ? 1 : 0) : 1 + (r() < .3), decoys: [1, r.int(1, 2), 2, r.int(2, 3), 3][g], lo: 3, hi: g > 3 ? 6 : 5,
+      holes: g && r() < .3 + g * .08 ? r.int(1, 1 + (g > 1) + (g > 3)) : 0, mod: mod === 'baby' ? 'plain' : mod, baby: mod === 'baby' || r() < .2
     };
   }
 
-  function generate(n, seed) {
+  function generate(n, seed, d = usual(n)) {
     for (let attempt = 0; attempt < 400; attempt++) {
       const r = rng((seed ^ (n * 7919)) + attempt * 104729);
-      const q = Object.assign({ holes: 0, mod: 'plain' }, recipe(n, r));
+      const q = Object.assign({ holes: 0, mod: 'plain' }, recipe(n, r, d));
+      if (q.need) q.decoys = Math.max(0, Math.min(q.decoys, 2) - Math.floor(attempt / 25)); // too many spares and nobody would need cutting
       const holes = new Set();
       for (let i = 0; i < q.holes; i++) holes.add(key(r.int(0, q.w - 1), r.int(0, q.h - 1)));
       const open = []; for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) if (!holes.has(key(x, y))) open.push([x, y]);
@@ -255,14 +279,14 @@
       for (let i = 0; i < q.decoys; i++) pieces.push({ cells: randomShape(r.int(3, 5), r), decoy: true });
       if (q.baby) pieces.push({ cells: randomShape(r.int(1, 2), r), baby: true, decoy: true });
 
-      const free = solve(board, pieces.map(p => p.cells), 120000);
+      const free = solve(board, pieces.map(p => p.cells), 60000);
       if (free.ok === null) continue;
       if (q.need ? free.ok : !free.ok) continue;
       if (q.mod === 'bones') { const c = r.shuffle(pieces.filter(p => !p.mustCut && !p.baby)); c.slice(0, 2 + (r() < .4)).forEach(p => { p.bone = true; }); }
       if (q.mod === 'runners') r.shuffle(pieces).slice(0, Math.ceil(pieces.length * .5)).forEach(p => { p.runner = true; });
       pieces = r.shuffle(pieces);
       pieces.forEach(p => { p.rot = n === 1 ? 0 : r.int(0, 3); });
-      return { n, board, pieces, cuts: q.need + q.spare, mercy: !q.need, mod: q.mod };
+      return { n, board, pieces, cuts: q.need + q.spare, mercy: !q.need, mod: q.mod, d };
     }
     throw new Error('no level ' + n);
   }
@@ -288,6 +312,6 @@
     return { type: 'stuck' };
   }
 
-  root.Puzzle = { rng, key, setOf, normalize, rotate, orientations, connected, pinched, cuts, solve, generate, advise, canon };
+  root.Puzzle = { rng, key, setOf, normalize, rotate, orientations, connected, pinched, cuts, solve, generate, advise, canon, grade, LEVELS, usual, target, par, learn };
   if (typeof module !== 'undefined') module.exports = root.Puzzle;
 })(typeof window === 'undefined' ? globalThis : window);
