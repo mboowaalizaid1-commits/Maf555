@@ -1,22 +1,30 @@
 /* Every sound is synthesised, so there are no audio files to load. */
 window.Sound = (function () {
-  let ctx, out, sfx, music, noiseBuf, on = true, musicOn = true;
+  let ctx, out, sfx, music, vox, duckG, room, noiseBuf, on = true, musicOn = true, screams = 1;
   const S = { cruelty: 0 };
   const now = () => ctx.currentTime;
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   S.start = () => {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running' && !document.hidden) ctx.resume(); return; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhones: play even when the ringer is off
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { ctx = new AC(); } catch (e) { return; }
-    out = ctx.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 5; out.connect(ctx.destination);
+    out = ctx.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 5; const master = ctx.createGain(); master.gain.value = .82; out.connect(master); master.connect(ctx.destination);
     sfx = ctx.createGain(); sfx.gain.value = on ? .8 : 0; sfx.connect(out);
-    music = ctx.createGain(); music.gain.value = musicOn ? .16 : 0; music.connect(out);
+    music = ctx.createGain(); music.gain.value = musicOn ? .16 : 0; duckG = ctx.createGain(); music.connect(duckG); duckG.connect(out);
+    vox = ctx.createGain(); vox.gain.value = on ? screams : 0; vox.connect(out);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    /* a small tiled room, so voices sound like they are in there with you */
+    const ir = ctx.createBuffer(2, ctx.sampleRate * .9, ctx.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.4); }
+    room = ctx.createConvolver(); room.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .3; vox.connect(room); room.connect(wet); wet.connect(out); warm();
     tick();
   };
-  S.set = (s, m) => { on = s; musicOn = m; if (ctx) { sfx.gain.setTargetAtTime(on ? .8 : 0, now(), .03); music.gain.setTargetAtTime(musicOn ? .16 : 0, now(), .1); } };
+  S.set = (s, m) => { on = s; musicOn = m; if (ctx) { sfx.gain.setTargetAtTime(on ? .8 : 0, now(), .03); music.gain.setTargetAtTime(musicOn ? .16 : 0, now(), .1); vox.gain.setTargetAtTime(on ? screams : 0, now(), .03); } };
+  S.screams = x => { screams = x; if (ctx) vox.gain.setTargetAtTime(on ? screams : 0, now(), .03); };
+  S.duck = x => { if (ctx) duckG.gain.setTargetAtTime(1 - x, now(), x ? .25 : 1.2); };
+  S.state = () => ctx ? ctx.state : 'none';
   S.pause = p => { if (ctx) p ? ctx.suspend() : ctx.resume(); };
 
   const gain = (v, dest = sfx) => { const g = ctx.createGain(); g.gain.value = v; g.connect(dest); return g; };
@@ -45,14 +53,40 @@ window.Sound = (function () {
     const n = Math.min(9, Math.max(2, Math.round(text.replace(/[^a-z]/gi, '').length / 3.2))); let t = now() + .01;
     for (let i = 0; i < n; i++) { const v = VOW[(text.charCodeAt((i * 3) % text.length) || 0) % 5], d = rnd(.05, .085); voice(t, 215 * pitch * rnd(.88, 1.15) * (mood === 'sad' ? .85 : 1), d, .34, v[0], v[1], mood === 'sad' ? .85 : 1.08, 0, 'triangle'); voice(t, 215 * pitch, d, .1, v[0], v[1]); t += d + (mood === 'sad' ? .05 : .022); }
   });
-  S.scream = safe((pitch = 1, dur = .9, force = 1) => {
-    const t = now(), f = 390 * pitch * rnd(.92, 1.1);
-    voice(t, f, dur, .55 * force, 950, 1750, 1.55, .07); voice(t, f * 1.008, dur, .4 * force, 1200, 2700, 1.6, .1); noise(t, dur * .8, 'bandpass', 2600, 1700, 1.5, .07 * force, .05);
-  });
-  S.grunt = safe((pitch = 1) => { const t = now(); voice(t, 240 * pitch * rnd(.9, 1.1), .28, .45, 500, 1100, .8, .08); });
-  S.whimper = safe((pitch = 1) => { let t = now(); for (let i = 0; i < 3; i++) { voice(t, 430 * pitch * (1 - i * .08), .13, .2, 400, 1500, .82, .02, 'triangle'); t += rnd(.15, .22); } });
-  S.giggle = safe((pitch = 1) => { let t = now(); for (let i = 0; i < 4; i++) { voice(t, 380 * pitch * (1.1 - i * .05), .07, .3, 750, 1500, 1.2, 0, 'triangle'); t += .095; } });
-  S.gasp = safe((pitch = 1) => { noise(now(), .22, 'bandpass', 900 * pitch, 2600 * pitch, 2, .16, .08); });
+  /* ---------- real voices, made by voice.js a few at a time so nothing stutters ---------- */
+  const bank = {}, todo = []; for (const k in Voice.LINES) { bank[k] = Voice.LINES[k].map(line => ({ line, len: Voice.long(line), buf: null })); todo.push(...bank[k]); }
+  const make = c => { if (!c.buf) { const d = Voice.render(c.line); c.buf = ctx.createBuffer(1, d.length, Voice.RATE); c.buf.copyToChannel(d, 0); } return c.buf; };
+  const warm = () => { const c = todo.shift(); if (!c) return; try { make(c); } catch (e) {} setTimeout(warm, 30); };
+  const last = {}, any = k => { const l = bank[k]; let i = Math.random() * l.length | 0; if (l.length > 1 && i === last[k]) i = (i + 1) % l.length; last[k] = i; return l[i]; }, speed = p => Math.pow(p, .62) * rnd(.95, 1.06);
+  function utter(kind, pitch, vol, at = 0) {
+    const c = any(kind), r = speed(pitch), h = { kind, r, len: c.len / r, t: 0 }; if (!ctx || !on || !screams) return h;
+    try { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = make(c); s.playbackRate.value = r; g.gain.value = vol; s.connect(g); g.connect(vox); s.start(now() + at); h.s = s; h.g = g; } catch (e) {} return h;
+  }
+  const hush = (h, s = .05) => { if (h && h.s) { h.g.gain.setTargetAtTime(0, now(), s); h.s.stop(now() + s * 6); h.s = null; } };
+  S.scream = (pitch = 1, dur = .9, force = 1) => utter(dur > 1.25 ? 'howl' : dur < .55 ? 'yelp' : 'scream', pitch, .5 * Math.min(1.3, force));
+  S.cry = (pitch = 1, vol = .3) => utter('sob', pitch, vol); S.yelp = (pitch = 1, vol = .4) => utter('yelp', pitch, vol); S.mama = (pitch = 1, vol = .6) => utter('mama', pitch, vol);
+  S.giggle = (pitch = 1) => utter('giggle', pitch, .24);
+  S.grunt = (pitch = 1) => utter('grunt', pitch, .42); S.whimper = (pitch = 1) => utter('whimper', pitch, .3); S.gasp = (pitch = 1) => utter('gasp', pitch, .26);
+
+  /* The one on the board. heat = how hard you are cutting right now, p = how far through.
+     Returns what the mouth should be doing: scream, gasp, sob or nothing. */
+  let L = null;
+  S.live = (pitch, heat, p, dt) => {
+    if (!L) L = { h: null, gap: 0, n: 0 }; const hot = heat > .1; let h = L.h;
+    if (h) { h.t += dt; if (h.t >= h.len) { L.h = h = null; L.gap = hot ? .02 : rnd(.35, .9); } }
+    if (h && hot && h.calm) { hush(h, .015); L.h = h = null; L.gap = 0; L.n = 0; }
+    if (h && !hot && !h.calm) { hush(h, .06); L.h = h = null; L.gap = .16; L.n = 0; L.breath = true; }
+    if (!h) { L.gap -= dt; if (L.gap <= 0) {
+      if (hot) { if (L.n && L.n % 2 === 0 && !L.breath) { L.breath = true; h = utter('gasp', pitch, .34); h.calm = false; } else { L.breath = false; L.n++; const k = p < .1 ? 'yelp' : p < .3 ? (Math.random() < .55 ? 'scream' : 'no') : p < .6 ? (Math.random() < .3 ? 'mama' : Math.random() < .4 ? 'no' : 'scream') : Math.random() < .55 ? 'howl' : 'scream'; h = utter(k, pitch, .6); } }
+      else if (p > .02) { h = utter(L.breath ? 'gasp' : Math.random() < .6 ? 'sob' : 'whimper', pitch, L.breath ? .34 : .42); L.breath = false; h.calm = true; }
+      L.h = h; } }
+    if (h && h.s && !h.calm && ctx) { h.g.gain.setTargetAtTime(.34 + .4 * Math.min(1, heat), now(), .04); h.s.playbackRate.setTargetAtTime(h.r * (.95 + .13 * Math.min(1, heat) + p * .05), now(), .05); }
+    return h ? (h.kind === 'gasp' ? 'gasp' : h.calm ? 'sob' : 'scream') : '';
+  };
+  S.liveStop = (s = .05) => { if (L) hush(L.h, s); L = null; };
+  S.beat = safe((v = 1) => { const t = now(); for (const [o, q] of [[0, 1], [.17, .7]]) { tone(t + o, 'sine', 118, 46, .13, .75 * v * q, .006); tone(t + o, 'triangle', 190, 70, .06, .22 * v * q, .003); } });
+  S.ring = safe(() => { const t = now(); tone(t, 'sine', 3150, 3120, 2.6, .035, .02); tone(t, 'sine', 4180, 4150, 2, .016, .02); });
+  S.hum = safe((pitch = 1) => { let t = now(); for (const n of [0, 4, 2, 7, 4].slice(0, 3 + Math.random() * 3 | 0)) { voice(t, 330 * pitch * Math.pow(2, n / 12), .17, .13, 330, 1000, 1, 0, 'triangle'); t += .19; } });
   S.purr = safe((pitch = 1) => { tone(now(), 'triangle', 190 * pitch, 260 * pitch, .3, .16, .06); });
   S.pick = safe(() => { const t = now(); tone(t, 'sine', 210, 470, .1, .22); noise(t, .06, 'lowpass', 900, 300, 1, .12); });
   S.turn = safe(() => { noise(now(), .12, 'bandpass', 500, 1500, 2, .14, .03); });

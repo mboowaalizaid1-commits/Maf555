@@ -21,6 +21,10 @@ window.Block = (function () {
     hurt: { lu: .62, ll: .82, br: .75, wi: .34, cu: -.75, wo: 1, pu: 1, sh: .08, tr: .22 },
     cry: { lu: .12, ll: .2, br: .85, op: .5, wi: .42, cu: -1, wo: .5, sh: .3, tr: 1 },
     brave: { lu: .7, ll: .7, br: .4, wi: .4, cu: .5, wo: .5, pu: 1, tr: .15 },
+    uneasy: { lu: .92, ll: .96, br: .5, wi: .27, cu: -.3, wo: .5, pu: 1, sh: .04 },
+    puppy: { lu: 1.12, ll: 1.05, br: .95, by: .06, wi: .24, cu: -.7, wo: .7, pu: 2, sh: .07, tr: .4 },
+    hope: { lu: 1, ll: .86, br: .7, by: .04, wi: .34, cu: .6, wo: .5, pu: 2, sh: .05, tr: .3 },
+    flinch: { lu: .1, ll: .16, br: .7, wi: .4, cu: -.6, wo: .8, sh: .3 },
     look: { lu: 1, ll: 1, by: .05, op: .15, wi: .2, cu: 0, pu: 1 }
   };
   const ZERO = { lu: .85, ll: 1, br: 0, by: 0, op: 0, wi: .35, cu: .5, te: 0, cl: 0, to: 0, wo: 0, sh: 0, tr: 0, sw: 0 };
@@ -97,7 +101,7 @@ window.Block = (function () {
       this.skin = new T.MeshStandardMaterial({ map: this.tex.map, roughness: this.bone ? .5 : .36, envMapIntensity: .75 }); this.skin.onBeforeCompile = sh => {
         sh.uniforms.uLag = this.u.uLag; sh.vertexShader = 'uniform vec2 uLag;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.xz += uLag * min(length(position.xz), 3.2) * .5;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.2) * .42 + .05);'); };
-      this.parts = []; this.build(); if (!this.dead) { this.makeFace(); this.makeLimbs(); } this.wearHat(s.hat);
+      this.parts = []; this.build(); this.noLegs = !!s.noLegs; this.duck = [0, 0]; this.writhe = 0; if (!this.dead) { this.makeFace(); this.makeLimbs(); } else if (s.legs) this.makeLimbs(true); this.wearHat(s.hat);
     }
     get cells() { return Puzzle.rotate(this.rel, this.rot); }
     hex(k = 1) { return '#' + new T.Color(this.tint).multiplyScalar(k).getHexString(); }
@@ -160,14 +164,14 @@ window.Block = (function () {
     seatFace(big) { this.faceBig = null; if (big && !this.wounds.size) { const s = Puzzle.setOf(this.rel); for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (s.has(a + ',0') && s.has('0,' + b) && s.has(a + ',' + b)) { this.faceBig = [a / 2, b / 2]; break; } } }
     feel(name, secs = 1.4) { this.emo = name; this.emoT = secs; }
     strike(pose, secs = 1.4) { this.pose = pose; this.poseT = secs; }
-    say(key, vars, mood) { if (this.dead || !Game.bubble) return; const src = this.baby ? Words.baby : Words.kinds[this.kind], list = src[key] || Words.shared[key] || [key], f = vars && vars.f || (this.friend && this.friend.name) || 'they'; const t = Words.pick(list).replace(/\{f\}/g, f).replace(/\{n\}/g, this.name); Game.bubble(this, t); this.talk = Math.min(1.3, .35 + t.length * .03); Sound.say(t, this.voice, mood); }
+    say(key, vars, mood) { if (this.dead || !Game.bubble) return; const src = this.baby ? Words.baby : Words.kinds[this.kind], list = src[key] || Words.shared[key] || [key], f = vars && vars.f || (this.friend && this.friend.name) || 'they'; let raw = Words.pick(list); if (list.length > 1) while (raw === this.lastLine) raw = Words.pick(list); this.lastLine = raw; const t = raw.replace(/\{f\}/g, f).replace(/\{n\}/g, this.name); Game.bubble(this, t); this.talk = Math.min(1.3, .35 + t.length * .03); Sound.say(t, this.voice, mood); }
     hop(h = 2.4) { if (this.yo <= .001) this.yv = h; }
     squash(k = 3) { this.sv -= k; }
 
-    makeLimbs() {
+    makeLimbs(legsOnly) {
       const skin = this.limbM = new T.MeshStandardMaterial({ color: this.hex(this.bone ? .95 : .88), roughness: .42 }), shoe = new T.MeshStandardMaterial({ color: this.hex(.45), roughness: .5 }); this.arms = []; this.legs = [];
       for (const s of [-1, 1]) {
-        const n = new Gore.Noodle(skin, .062, .05), h = new T.Group(), p = new T.Mesh(ballGeo, skin); p.scale.setScalar(.09); p.castShadow = true; h.add(p); for (let i = 0; i < 3; i++) { const f = new T.Mesh(ballGeo, skin); f.scale.setScalar(.04); f.position.set((i - 1) * .055, .015, -.075); h.add(f); } this.up.add(n, h); this.arms.push({ s, n, h, p: v(s * .7, .3, .2), v: v() });
+        if (!legsOnly) { const n = new Gore.Noodle(skin, .062, .05), h = new T.Group(), p = new T.Mesh(ballGeo, skin); p.scale.setScalar(.09); p.castShadow = true; h.add(p); for (let i = 0; i < 3; i++) { const f = new T.Mesh(ballGeo, skin); f.scale.setScalar(.04); f.position.set((i - 1) * .055, .015, -.075); h.add(f); } this.up.add(n, h); this.arms.push({ s, n, h, p: v(s * .7, .3, .2), v: v() }); }
         const l = new Gore.Noodle(skin, .068, .055), ft = new T.Mesh(ballGeo, shoe); ft.scale.set(.095, .075, .13); ft.castShadow = true; this.up.add(l, ft); this.legs.push({ s, n: l, h: ft });
       }
     }
@@ -195,18 +199,18 @@ window.Block = (function () {
 
       /* what am I feeling */
       this.emoT -= dt; this.poseT -= dt; if (this.emoT < 0) this.emo = null; if (this.poseT < 0) this.pose = null;
-      let base = this.emo; if (!base) base = board ? (wounded ? 'brave' : 'snug') : drag ? (this.fear > .5 ? 'worried' : 'look') : this.pain > .55 ? 'pant' : wounded ? 'hurt' : this.fear > .45 ? 'worried' : 'idle'; if (Game.threat && !this.emo && !board) base = this.fear > .15 || Game.threat > 1 ? 'terror' : 'worried'; this.pain = Math.max(0, this.pain - dt * .04); if (!Game.threat) this.fear = Math.max(this.minFear || 0, this.fear - dt * .02);
+      let base = this.emo; if (!base) base = board ? (wounded ? 'brave' : 'snug') : drag ? (this.fear > .5 ? 'worried' : 'look') : this.pain > .55 ? 'pant' : wounded ? 'hurt' : this.fear > .45 ? 'worried' : Game.grim ? 'uneasy' : 'idle'; if (Game.threat && !this.emo && !board) base = this.fear > .15 || Game.threat > 1 ? 'terror' : 'worried'; this.pain = Math.max(0, this.pain - dt * .04); if (!Game.threat) this.fear = Math.max(this.minFear || 0, this.fear - dt * .02);
       const tg = E[base]; for (const q in ZERO) this.m[q] = lerp(this.m[q], tg[q] ?? ZERO[q] * (q === 'lu' || q === 'll' ? 1 : 0), 1 - Math.exp(-dt * 15)); const m = this.m;
-      const sh = (m.sh + this.shake) * .022, jx = Math.sin(t * 71) * sh, jz = Math.cos(t * 83) * sh; this.shake = Math.max(0, this.shake - dt * 2);
+      this.w2 = lerp(this.w2 || 0, this.writhe, 1 - Math.exp(-dt * 7)); const w2 = this.w2, sh = (m.sh * .45 + this.shake) * .013, jx = Math.sin(t * 47) * sh + Math.sin(t * 10.3) * .035 * w2, jz = Math.cos(t * 53) * sh + Math.sin(t * 7.1 + 1) * .02 * w2, wd = this.walk * (drag || board || this.state === 'fed' ? 0 : 1); this.shake = Math.max(0, this.shake - dt * 2);
       const br = Math.sin(t * (base === 'pant' ? 9 : 2.3)) * (base === 'pant' ? .028 : .012); if (this.dead && Math.random() < dt * .5 && !board) this.sv += rnd(.6, 1.6);
-      this.root.position.set(this.pos.x + jx, this.pos.y + this.yo, this.pos.z + jz); this.root.rotation.set(clamp(this.vel.z * .02, -.3, .3), 0, clamp(-this.vel.x * .02, -.3, .3)); this.root.scale.set(this.scale * (1 - this.sq * .45 + br * .5), this.scale * (1 + this.sq + br), this.scale * (1 - this.sq * .45 + br * .5)); this.spin.rotation.y = this.spinA;
+      this.root.position.set(this.pos.x + jx, this.pos.y + this.yo + Math.abs(Math.sin(t * 8.5)) * .13 * wd * this.scale, this.pos.z + jz); this.root.rotation.set(clamp(this.vel.z * .02, -.3, .3) + Math.abs(Math.sin(t * 10.3)) * .05 * w2, Math.sin(t * 10.3 + .6) * .055 * w2, clamp(-this.vel.x * .02, -.3, .3) + Math.sin(t * 8.5) * .15 * wd + Math.sin(t * 8.9) * .06 * w2); this.root.scale.set(this.scale * (1 - this.sq * .45 + br * .5), this.scale * (1 + this.sq + br), this.scale * (1 - this.sq * .45 + br * .5)); this.spin.rotation.y = this.spinA;
       if (this.tex.dirty) { this.tex.map.needsUpdate = true; this.tex.dirty = false; }
 
       if (wounded && !this.gash && this.state !== 'gone') { this.drip -= dt * (this.pain > .2 ? 5 : 1); if (this.drip < 0) { this.drip = rnd(.5, 1.6); const w = this.woundPoint(); if (w && Gore.style !== 'off') { const p = this.world(w[0] + w[2] * .05 + rnd(-.2, .2) * Math.abs(w[3]), w[1] + w[3] * .05 + rnd(-.2, .2) * Math.abs(w[2]), .2); if (!board) Gore.drop(p, v(rnd(-.3, .3), rnd(0, .6) * this.pain, rnd(-.3, .3)), rnd(.02, .035), Gore.color(this.tint)); if (Math.random() < .2) Sound.drip(); } } }
-      if (this.dead) return;
+      if (this.dead) { if (this.legs) { this.kickT = (this.kickT ?? .2) - dt; if (this.kickT < -.55) this.kickT = rnd(.6, 3.2) + (this.age = (this.age || 0) + 1) * .5; this.legOut = lerp(this.legOut, board ? 0 : 1, 1 - Math.exp(-dt * 10)); this.moveLegs(this.kickT < 0, drag, 0); } return; }
 
       /* face */
-      const f = this.face, fb = this.faceBig, fo = fb ? [fb[0] * ca + fb[1] * sa, -fb[0] * sa + fb[1] * ca] : [0, 0], fs = fb ? 1.5 : 1; this.fx = lerp(this.fx ?? fo[0], fo[0], .35); this.fz = lerp(this.fz ?? fo[1], fo[1], .35); this.fsc = lerp(this.fsc ?? fs, fs, .2); const fd = Math.hypot(this.fx, this.fz) * .5; f.position.set(this.fx + this.lag.x * fd, H * (1 - this.fsc), this.fz + this.lag.z * fd); f.scale.setScalar(this.fsc);
+      const f = this.face, fb = this.faceBig, fo = fb ? [fb[0] * ca + fb[1] * sa, -fb[0] * sa + fb[1] * ca] : [0, 0], fs = fb ? 1.5 : 1; this.fx = lerp(this.fx ?? fo[0], fo[0] + this.duck[0], 1 - Math.exp(-dt * 14)); this.fz = lerp(this.fz ?? fo[1], fo[1] + this.duck[1], 1 - Math.exp(-dt * 14)); this.fsc = lerp(this.fsc ?? fs, fs, .2); const fd = Math.hypot(this.fx, this.fz) * .5; f.position.set(this.fx + this.lag.x * fd, H * (1 - this.fsc), this.fz + this.lag.z * fd); f.scale.setScalar(this.fsc);
       this.blink -= dt; if (this.blink < 0) this.blink = rnd(1.6, 5); const bl = this.blink < .13 && m.lu > .4 ? .05 : 1;
       const eye = this.focus || W.eyeTarget; let dx = (eye.x - this.pos.x), dz = (eye.z - this.pos.z); const dl = Math.hypot(dx, dz) || 1, amt = Math.min(1, dl / 2.2) * .62; dx = dx / dl * amt; dz = dz / dl * amt; this.ex = lerp(this.ex || 0, dx, 1 - Math.exp(-dt * 9)); this.ez = lerp(this.ez || 0, dz, 1 - Math.exp(-dt * 9)); const M = eyeMats(), pu = tg.pu ?? 1, qj = m.sh > .4 ? .07 : 0;
       for (const e of this.eyes) { e.b.material = M[pu]; e.b.rotation.set(.42 + this.ez * .8 + rnd(-qj, qj), 0, -this.ex + rnd(-qj, qj)); const lu = m.lu * bl, ll = m.ll * (bl < 1 ? .5 : 1); e.u.rotation.set(-lerp(-.1, 2.15, lu), -m.br * .42 * e.s, 0); e.l.rotation.set(lerp(.62, 2.75, ll), 0, 0); e.gl.visible = lu > .35; e.br.position.set(e.s * .2, H + .035, -.335 - m.by * 1.1); e.br.rotation.y = -m.br * .62 * e.s; }
@@ -217,17 +221,20 @@ window.Block = (function () {
       /* limbs hang off whatever edge is there after turning */
       const cs = this.cells, set = this.gash ? Puzzle.setOf(Puzzle.rotate(this.parts.find(p => p.cells.some(c => !c[0] && !c[1])).cells, this.rot)) : Puzzle.setOf(cs); const has = (x, y) => set.has(x + ',' + y); let l = 0, r = 0; while (has(l - 1, 0)) l--; while (has(r + 1, 0)) r++;
       const hide = board && this.pose !== 'cheer'; this.armOut = lerp(this.armOut, hide ? 0 : 1, 1 - Math.exp(-dt * 10)); this.legOut = lerp(this.legOut, board ? 0 : 1, 1 - Math.exp(-dt * 10)); this.walk = lerp(this.walk, clamp(sp / 2, 0, 1), .15);
-      const pose = this.pose || (this.gash ? 'flail' : base === 'terror' ? (this.id % 3 === 0 ? 'cover' : 'plead') : wounded ? 'clutch' : drag ? 'dangle' : this.fear > .45 ? 'plead' : 'idle'), wp = pose === 'clutch' && this.woundPoint(), hs = v(), sd = v(), mid = v();
+      const pose = this.pose || (this.gash ? (this.pushing ? 'push' : 'flail') : base === 'terror' ? (this.id % 3 === 0 ? 'cover' : 'plead') : wounded ? 'clutch' : drag ? 'dangle' : this.fear > .45 ? 'plead' : 'idle'), wp = (pose === 'clutch' || pose === 'push') && this.woundPoint(), hs = v(), sd = v(), mid = v();
       for (const a of this.arms) {
         const s = a.s, ex = s < 0 ? l - .46 : r + .46, bob = Math.sin(t * 2.4 + s) * .04; sd.set(ex, .3, .08);
         if (pose === 'wave' && s > 0) hs.set(ex + .3, .5, -.42 + Math.sin(t * 13) * .15); else if (pose === 'cheer') hs.set(ex + s * .16, .85, -.5 + Math.sin(t * 12 + s) * .14); else if (pose === 'cover') hs.set(this.fx + s * .2 * this.fsc, H + .2, this.fz - .07); else if (pose === 'plead') hs.set(this.fx + s * .075, H + .2, this.fz + .5 + Math.sin(t * 9) * .035);
-        else if (pose === 'flail') hs.set(ex + s * (.32 + .1 * Math.sin(t * 19)), .55 + .28 * Math.sin(t * 23 + s * 2), Math.sin(t * 21 + s) * .55); else if (wp) { const X = wp[0] * ca + wp[1] * sa, Z = -wp[0] * sa + wp[1] * ca; hs.set(X + s * .13, H + .08, Z + bob * .5); } else if (pose === 'dangle') hs.set(ex + s * .24 + this.lag.x * 1.6, .12, .3 + this.lag.z * 1.6 + bob); else if (pose === 'grip') hs.set(ex + s * .42, H + .35, -.2); else hs.set(ex + s * .25, .26 + bob, .26 + bob + Math.sin(t * 11) * this.walk * .25);
+        else if (pose === 'flail') hs.set(ex + s * (.32 + .1 * Math.sin(t * 19)), .55 + .28 * Math.sin(t * 23 + s * 2), Math.sin(t * 21 + s) * .55); else if (pose === 'reach') { if (s > 0) hs.set(Math.max(ex, this.fx + .5) + .12 + Math.sin(t * 3) * .04, H + .8, this.fz + .12 + Math.sin(t * 4.3) * .05); else hs.set(ex - .2, .3, .3); } else if (pose === 'hold' && this.hold && this.hold.state !== 'gone') { const q = this.hold, hx = (q.pos.x - this.pos.x) / this.scale, hz = (q.pos.z - this.pos.z) / this.scale, hl = Math.hypot(hx, hz) || 1, far = Math.min(hl * .55, 1.15); hs.set(hx / hl * far + s * .1, H * .75 + bob, hz / hl * far + s * .06); } else if (pose === 'push' && wp) { const X = wp[0] * ca + wp[1] * sa, Z = -wp[0] * sa + wp[1] * ca, al = Math.abs(wp[2] * ca + wp[3] * sa) > .5; hs.set(X + (al ? 0 : s * .24), H + .16 + Math.sin(t * 16 + s) * .05, Z + (al ? s * .24 : 0)); } else if (wp) { const X = wp[0] * ca + wp[1] * sa, Z = -wp[0] * sa + wp[1] * ca; hs.set(X + s * .13, H + .08, Z + bob * .5); } else if (pose === 'dangle') hs.set(ex + s * .24 + this.lag.x * 1.6, .12, .3 + this.lag.z * 1.6 + bob); else if (pose === 'grip') hs.set(ex + s * .42, H + .35, -.2); else hs.set(ex + s * .25, .26 + bob, .26 + bob + Math.sin(t * 11) * this.walk * .25);
         a.v.addScaledVector(hs.sub(a.p), 170 * dt); a.v.multiplyScalar(Math.exp(-dt * 13)); a.p.addScaledVector(a.v, dt); const o = this.armOut; a.n.visible = a.h.visible = o > .06; mid.lerpVectors(sd, a.p, o); a.h.position.copy(mid); a.h.scale.setScalar(Math.max(.01, o)); a.h.rotation.y = Math.atan2(-(a.p.x - sd.x), -(a.p.z - sd.z)); const b = sd.clone().lerp(mid, .5); b.x += s * .14 * o; b.y += .1 * o; a.n.aim(sd, b, mid);
       }
-      let my = -9; for (const c of set) { const y = +c.split(',')[1]; if (y > my) my = y; } const row = [...set].map(c => c.split(',').map(Number)).filter(c => c[1] === my).map(c => c[0]).sort((a, b) => a - b), x0 = row[0], x1 = row[row.length - 1];
-      for (const g of this.legs) { const s = g.s, x = s < 0 ? x0 - .2 : x1 + .2, w = Math.sin(t * 17 + (s > 0 ? PI : 0)), kick = this.gash || base === 'terror' ? Math.sin(t * 29 + s * 2) * .09 : 0, o = this.legOut; sd.set(x, .14, my + .42); hs.set(x + s * .03 + (drag ? this.lag.x * .8 : 0), .08 + Math.max(0, w) * this.walk * .16 + Math.abs(kick), my + .5 + (.17 + w * this.walk * .12 + kick + (drag ? .08 + this.lag.z * .6 : 0)) * o); g.n.visible = g.h.visible = o > .06; g.h.position.copy(hs); mid.lerpVectors(sd, hs, .5); mid.x += s * .05; g.n.aim(sd, mid, hs); }
+      if (this.noLegs) for (const g of this.legs) g.n.visible = g.h.visible = false; else this.moveLegs(!!this.gash || base === 'terror', drag, this.walk, set);
     }
-    dispose() { this.scene.remove(this.root); this.clearParts(); this.root.traverse(o => { if (o.isMesh && o.geometry && o.geometry !== eyeGeo && o.geometry !== lidGeo && o.geometry !== ballGeo && o.geometry !== browGeo && o.geometry !== mouthGeo && o.geometry !== cheekGeo) o.geometry.dispose(); }); this.tex.map.dispose(); this.skin.dispose(); if (this.mt) { this.mt.dispose(); this.mouth.material.dispose(); this.lidM.dispose(); this.limbM.dispose(); } this.state = 'gone'; }
+    moveLegs(kicking, drag, walk, set = Puzzle.setOf(this.cells)) {
+      const t = this.t, sd = v(), hs = v(), mid = v(); let my = -9; for (const c of set) { const y = +c.split(',')[1]; if (y > my) my = y; } const row = [...set].map(c => c.split(',').map(Number)).filter(c => c[1] === my).map(c => c[0]).sort((a, b) => a - b), x0 = row[0], x1 = row[row.length - 1];
+      for (const g of this.legs) { const s = g.s, x = s < 0 ? x0 - .2 : x1 + .2, w = Math.sin(t * 17 + (s > 0 ? PI : 0)), kick = kicking ? Math.sin(t * (this.dead ? 22 : 19) + s * 2) * (this.dead ? .07 : .12) : 0, o = this.legOut; sd.set(x, .14, my + .42); hs.set(x + s * .03 + (drag ? this.lag.x * .8 : 0), .08 + Math.max(0, w) * walk * .2 + Math.abs(kick), my + .5 + (.17 + w * walk * .15 + kick + (drag ? .08 + this.lag.z * .6 + Math.sin(t * 7 + s * 1.6) * .05 : 0)) * o); g.n.visible = g.h.visible = o > .06; g.h.position.copy(hs); mid.lerpVectors(sd, hs, .5); mid.x += s * .05; g.n.aim(sd, mid, hs); }
+    }
+    dispose() { this.scene.remove(this.root); this.clearParts(); this.root.traverse(o => { if (o.isMesh && o.geometry && o.geometry !== eyeGeo && o.geometry !== lidGeo && o.geometry !== ballGeo && o.geometry !== browGeo && o.geometry !== mouthGeo && o.geometry !== cheekGeo) o.geometry.dispose(); }); this.tex.map.dispose(); this.skin.dispose(); if (this.limbM) this.limbM.dispose(); if (this.mt) { this.mt.dispose(); this.mouth.material.dispose(); this.lidM.dispose(); } this.state = 'gone'; }
   }
   Block.COLORS = COLORS; return Block;
 })();

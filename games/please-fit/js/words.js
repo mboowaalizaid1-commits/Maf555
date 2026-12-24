@@ -32,7 +32,11 @@ window.Words = (function () {
   };
   const baby = { pitch: 1.75,
     hi: ['Hewwo?', 'Up? Up?'], pick: ['Hee hee!', 'Up!'], place: ['Comfy.', 'Night night.'], scared: ['Shiny!', 'What dat?'], mid: ['OWIE!', 'WAAAA'], after: ['...owie.', 'Where other half go?'],
-    friend: ['{f} okay?', 'Why {f} loud?'], last: ['Is it bath time?', 'Hold my hand?'], free: ['Bye bye! Bye bye!'] };
+    friend: ['{f} okay?', 'Why {f} loud?'], last: ['Is it bath time?', 'Hold my hand?'], free: ['Bye bye! Bye bye!'],
+    petted: ['But... you do pats?', 'More pats? No?'], again: ['No more owie. Please.'], youFreed: ['Hi! You nice one!'], youSpared: ['You stop again?'], regular: ['Is me! Is me!'],
+    hope: ['All done?', 'Owie all gone? Up?', 'Hold hand?'], betrayed: ['You said ALL DONE', 'NOOO'], pause: ['...all done?', 'Want go home.'], comfort: ['I kiss it better, {f}.', 'You have my blankie.'],
+    reachHalf: ['Mine. That mine.', 'Put back on?'], petHurt: ['...pats?', 'You sorry?'], overGrinder: ['Is it a slide?', 'Dark in there.'], volunteer: ['{f}? {f}!! Come back!', 'Me go too! Me go with {f}!'],
+    spared: ['All done. All done. Up?'], misses: ['Where {f}?', 'When {f} come back?'], sewn: ['Itchy.'], leftover: ['Me too?'] };
 
   const shared = {
     pet: ['Oh... that\'s nice.', 'Hehe, tickles!', 'Again? Please?', 'You have warm hands.', '♥'],
@@ -52,7 +56,50 @@ window.Words = (function () {
     backFit: ['Back in the box! Good times.', "Oh, it's you. Good."],
     fearful: ['We\'ve heard about you.', 'Is it true? About the grinder?', "Nobody make eye contact."],
     trusting: ['They say you find the kind way.', "We're safe with this one."],
-    begin: ['Friends stick together.', '{f} and me. Always.']
+    begin: ['Friends stick together.', '{f} and me. Always.'],
+    /* the ones that are meant to hurt */
+    petted: ['But... you petted me.', 'You had such warm hands before.', 'You said I was good. With your hand. You did.', 'Is this because I liked it too much?'],
+    youFreed: ['You let me go last time. Why did I come back?', 'I came back because of you.', "I told everyone you'd never."],
+    again: ['Not again. Please, not again.', 'The other side still hurts.', "I'll hold still this time. I remember how."],
+    youSpared: ["You stopped last time. You'll stop. Right?", "I know you. You'll stop."],
+    regular: ["It's me. {n}. You know me.", 'We do this every day. We pack. We go home.'],
+    hope: ["Is it over? It's over. Oh, thank you.", "You stopped... you're good, I knew it.", 'Can you hold my hand? Just for a second?', "It's okay. Accidents happen."],
+    betrayed: ['But you STOPPED', 'You said it was OVER', 'I thanked you!'],
+    comfort: ["I'm here, {f}. I'm here.", 'Look at me. Not at it. At me.', "It's not that bad, {f}. ...It's not that bad.", 'Hold on to me.'],
+    reachHalf: ['That was my waving side.', 'Can I... keep it?', "It's still warm.", 'My foot fell asleep. ...Oh.', "Don't throw it away. Please."],
+    petHurt: ['...Why are you being nice now?', "You're not going to... okay. Okay.", 'That spot. That spot is okay.', "I forgive you. I'm still scared. But I forgive you."],
+    overGrinder: ["What's in there?", 'I can see the bottom. I can see the BOTTOM.', "Don't let go. Please don't let go.", "I'll fit! I'll make myself fit!"],
+    volunteer: ['Take ME! Not {f}!', "{f} is little! I'm bigger, take me!", 'NO! {f}! I was supposed to go first!'],
+    backSpared: ["You stopped. I tell that story a lot.", 'My scar tickles when you come near.'],
+    misses: ['I saved {f} a seat.', 'Have you seen {f}? They went with you last time.', '{f} would have loved this tin.', "{f}'s mum keeps asking me.", "I still say good night to {f}."]
+  };
+  /* found on the table afterwards */
+  const letters = {
+    'Learning to whistle.': 'I nearly got a whole tune out today. By the time you visit I will have it. I am practising your song.',
+    'Collects bottle caps.': 'I found a gold one! That makes ninety-nine. I am saving the space for number one hundred.',
+    'Afraid of the dark.': 'You were right, it is only dark until your eyes get used to it. I was brave all night. I wanted you to know.',
+    'Writes to their mum every Sunday.': 'Dear Mum, they picked me today! The hands are very big but very gentle. More next Sunday.',
+    'Just got engaged.': 'They said yes! I had the ring hidden in my shoe the whole time. We thought maybe spring.',
+    'Has never seen the sea.': 'Only three more boxes and I will have enough for the train. Is it really as loud as everyone says?',
+    'Saves the last bite for someone else.': 'There is half a biscuit on the shelf. It is for you. Do not let Gus tell you otherwise.',
+    'Hums when nervous.': 'I hummed the whole way here. Then someone hummed back. I think it is going to be fine.',
+    'It is their birthday today.': 'Nobody has said anything yet, so I think it must be a surprise. I am pretending not to know.',
+    'Wants to open a bakery.': 'I have decided on the name. I will tell you when I am home. There will be a chair for you by the window.',
+    'Still sleeps with a night light.': 'Please leave the little light on. I will be back before it burns out.',
+    'Names every spider they meet.': 'Look after Gerald while I am out. He likes the corner by the tap.',
+    'Counts stars to fall asleep.': 'I got to four hundred and twelve. I will start from there tonight.',
+    'Always waves back.': 'Someone waved at me today, first thing, before I even did. I have been happy about it ever since.',
+    'Knits tiny scarves.': 'Yours is nearly done. It only needs the last row. Blue, like you asked.',
+    'Told everyone today would be great.': 'Today is going to be great. I can feel it.',
+    'Practises smiling in the mirror.': 'I did the smile and they smiled back! It works! All that practice!',
+    'Has one good joke.': 'I have a new ending for the joke. I am going to tell everybody once we are packed.',
+    'Keeps a list of favourite clouds.': 'New number one today. It looked like all of us, holding hands.',
+    'Finally made a friend.': 'I made a friend! A real one. We are sitting together. I will bring them home for supper.',
+    'Was going to call home tonight.': 'Sorry I missed you again. I will call tonight. I promise this time.',
+    'Never been picked first before.': 'They picked ME. First! Out of everybody! I wish you had seen it.',
+    'Believes people are good.': 'You worry too much. People are good. You will see.',
+    'Has a tiny garden.': 'Please water the small one on the left. It is only just starting to come up.',
+    'Three days old.': 'A drawing. It is you, holding them. You are both smiling.'
   };
 
   const notes = {
@@ -77,5 +124,5 @@ window.Words = (function () {
   const chapters = ["Grandma's table", 'The back room', 'Theatre two', 'The cellar', 'The furnace'];
 
   const P = (typeof Puzzle !== 'undefined') ? Puzzle : null;
-  return { names, babyNames, facts, kinds, baby, shared, notes, generic, chapters, kindList: Object.keys(kinds), pick: a => a[Math.floor(Math.random() * a.length)] };
+  return { letters, names, babyNames, facts, kinds, baby, shared, notes, generic, chapters, kindList: Object.keys(kinds), pick: a => a[Math.floor(Math.random() * a.length)] };
 })();

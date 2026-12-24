@@ -79,3 +79,4 @@ h1{font:400 clamp(58px,15vw,118px)/.9 "Rubik Wet Paint",Rubik,Impact,sans-serif;
 @media(prefers-reduced-motion:reduce){#page,.pop,.bump{animation-duration:.01s}}
 .bubble.under{font-size:17px;padding:9px 15px}.bubble.under i{bottom:auto;top:-6px}
 @media (max-height:480px) and (orientation:landscape){#title h1{font-size:44px;line-height:1}#title h1+p{display:none}#title .warn,#title small{font-size:12px}#play{padding:10px 40px;min-height:46px;font-size:19px}#dock{padding-bottom:8px}}
+.letter{margin:14px 0 4px;padding:14px 16px 12px;background:#fffdf6;border-radius:4px;box-shadow:0 2px 0 #e3cfc0,0 6px 16px #35101a1f;font-size:17px;line-height:1.45;transform:rotate(-.7deg)}.letter small{display:block;font-size:13px;color:#7d4a50;margin-bottom:5px}.letter b{display:block;text-align:right;margin-top:4px}

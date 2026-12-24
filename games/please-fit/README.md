@@ -9,7 +9,8 @@ JavaScript with a bundled copy of Three.js, so there is nothing to build: open `
 | `js/block.js` | The characters: bodies, faces, arms, wounds, scars, hats |
 | `js/gore.js` | Blood, stains, flesh, sinew |
 | `js/world.js` | Table, tin, tools, grinder, camera, lights |
-| `js/sound.js` | Every sound, made in code |
+| `js/voice.js` | Screams, sobs and gasps, built from a model of a throat |
+| `js/sound.js` | Every other sound, and when voices play |
 | `js/words.js` | Names and everything they say |
 | `js/game.js` | Rules, input, cutting, saving, menus |
 
