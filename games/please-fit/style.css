@@ -75,6 +75,9 @@ h1{font:400 clamp(58px,15vw,118px)/.9 "Rubik Wet Paint",Rubik,Impact,sans-serif;
 .on2{outline:3px solid var(--blood)}
 .set{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid #ecc9bc}
 .seg{display:flex;gap:5px}.seg button{min-height:44px;padding:8px 13px;box-shadow:none!important;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink)!important;color:#fff}
+#page #tell{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center;width:100%;padding:8px 14px 8px 8px;text-align:left;font-weight:500;line-height:1.3;margin-top:4px}#tell img{width:54px;height:72px;object-fit:cover;border-radius:9px;display:block}#tell b{display:block;font-weight:800}
+#shot{display:grid;place-items:center;min-height:min(46vh,440px);margin:12px 0}#shot img,#shot video{display:block;max-width:100%;height:min(54vh,560px);aspect-ratio:9/16;border-radius:12px;background:var(--ink);box-shadow:0 6px 18px #35101a33}#page #told{margin:0;text-align:center}#page #told:empty{display:none}
+#page button[hidden]{display:none}#kinds[hidden]{display:none}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#e9a9a4;font-weight:700;font-size:20px;transition:opacity .4s;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#page,.pop,.bump{animation-duration:.01s}}
 .bubble.under{font-size:17px;padding:9px 15px}.bubble.under i{bottom:auto;top:-6px}

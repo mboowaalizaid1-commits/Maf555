@@ -10,6 +10,7 @@ JavaScript with a bundled copy of Three.js, so there is nothing to build: open `
 | `js/gore.js` | Blood, stains, flesh, sinew |
 | `js/world.js` | Table, tin, tools, grinder, camera, lights |
 | `js/voice.js` | Screams, sobs and gasps, built from a model of a throat |
+| `js/share.js` | Keeps the saddest moment of each level as a picture and a short clip, and the ways to share or save them |
 | `js/sound.js` | Every other sound, and when voices play |
 | `js/words.js` | Names and everything they say |
 | `js/game.js` | Rules, input, cutting, saving, menus |

@@ -2,6 +2,7 @@
 window.Sound = (function () {
   let ctx, out, sfx, music, vox, duckG, room, noiseBuf, on = true, musicOn = true, screams = 1;
   const S = { cruelty: 0 };
+  let master, tape = null;
   const now = () => ctx.currentTime;
   const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -10,7 +11,7 @@ window.Sound = (function () {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhones: play even when the ringer is off
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { ctx = new AC(); } catch (e) { return; }
-    out = ctx.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 5; const master = ctx.createGain(); master.gain.value = .82; out.connect(master); master.connect(ctx.destination);
+    out = ctx.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 5; master = ctx.createGain(); master.gain.value = .82; out.connect(master); master.connect(ctx.destination);
     sfx = ctx.createGain(); sfx.gain.value = on ? .8 : 0; sfx.connect(out);
     music = ctx.createGain(); music.gain.value = musicOn ? .16 : 0; duckG = ctx.createGain(); music.connect(duckG); duckG.connect(out);
     vox = ctx.createGain(); vox.gain.value = on ? screams : 0; vox.connect(out);
@@ -24,6 +25,8 @@ window.Sound = (function () {
   S.set = (s, m) => { on = s; musicOn = m; if (ctx) { sfx.gain.setTargetAtTime(on ? .8 : 0, now(), .03); music.gain.setTargetAtTime(musicOn ? .16 : 0, now(), .1); vox.gain.setTargetAtTime(on ? screams : 0, now(), .03); } };
   S.screams = x => { screams = x; if (ctx) vox.gain.setTargetAtTime(on ? screams : 0, now(), .03); };
   S.duck = x => { if (ctx) duckG.gain.setTargetAtTime(1 - x, now(), x ? .25 : 1.2); };
+  /* a copy of everything you hear, for the clips */
+  S.stream = () => { if (!ctx) return null; if (!tape) { tape = ctx.createMediaStreamDestination(); const g = ctx.createGain(); g.gain.value = .8; master.connect(g); g.connect(tape); } return tape.stream; };
   S.state = () => ctx ? ctx.state : 'none';
   S.pause = p => { if (ctx) p ? ctx.suspend() : ctx.resume(); };
 
