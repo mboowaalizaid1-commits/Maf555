@@ -1,0 +1,16 @@
+# deps
+node_modules/
+# generated web payload (rebuild: npm run build:web)
+www/
+# android build outputs & machine-specific config
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/app/*.iml
+# apks
+*.apk
+.DS_Store

@@ -78,7 +78,23 @@ h1{font:400 clamp(58px,15vw,118px)/.9 "Rubik Wet Paint",Rubik,Impact,sans-serif;
 #page #tell{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center;width:100%;padding:8px 14px 8px 8px;text-align:left;font-weight:500;line-height:1.3;margin-top:4px}#tell img{width:54px;height:72px;object-fit:cover;border-radius:9px;display:block}#tell b{display:block;font-weight:800}
 #shot{display:grid;place-items:center;min-height:min(46vh,440px);margin:12px 0}#shot img,#shot video{display:block;max-width:100%;height:min(54vh,560px);aspect-ratio:9/16;border-radius:12px;background:var(--ink);box-shadow:0 6px 18px #35101a33}#page #told{margin:0;text-align:center}#page #told:empty{display:none}
 #page button[hidden]{display:none}#kinds[hidden]{display:none}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#e9a9a4;font-weight:700;font-size:20px;transition:opacity .4s;pointer-events:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 38%,#fff3ea 55%,#f3d5c9);color:var(--ink);font-weight:700;font-size:20px;transition:opacity .5s;pointer-events:none;z-index:40}
+.splash{display:flex;flex-direction:column;align-items:center;gap:4px}
+.splash .mascot{width:min(42vw,180px);height:auto;transform-origin:50% 90%;animation:bob 2.6s ease-in-out infinite}
+.splash .word{font:400 clamp(46px,13vw,92px)/1 "Rubik Wet Paint",Rubik,Impact,sans-serif;color:var(--blood);margin-top:10px;animation:drop .7s cubic-bezier(.2,1.5,.45,1) both}
+.splash .sub{font-size:16px;color:#8a5a4e;opacity:0;animation:fade .5s .55s forwards}
+.splash .dots{display:flex;gap:8px;margin-top:18px}.splash .dots i{width:11px;height:11px;border-radius:50%;background:var(--blood);opacity:.3;animation:blink 1.1s infinite}.splash .dots i:nth-child(2){animation-delay:.18s}.splash .dots i:nth-child(3){animation-delay:.36s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes drop{from{transform:translateY(-70px) scale(.6) rotate(-6deg);opacity:0}}
+@keyframes fade{to{opacity:1}}
+@keyframes blink{0%,100%{opacity:.3;transform:scale(1)}40%{opacity:1;transform:scale(1.3)}}
+#title h1{opacity:1}
+#title.in h1{animation:titledrop .7s cubic-bezier(.2,1.5,.4,1) both}
+#title.in p{animation:rise .6s .18s both}#title.in .row{animation:rise .6s .3s both}#title.in small{animation:rise .6s .42s both}#title.in .go{animation:pop .5s .5s both}
+@keyframes titledrop{from{transform:translateY(-80px) scale(.7) rotate(-5deg);opacity:0}60%{opacity:1}}
+@keyframes rise{from{transform:translateY(22px);opacity:0}}
+@keyframes pop{from{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.splash .mascot,.splash .word,.splash .sub,.splash .dots i,#title.in h1,#title.in p,#title.in .row,#title.in small,#title.in .go{animation-duration:.01s}}
 @media(prefers-reduced-motion:reduce){#page,.pop,.bump{animation-duration:.01s}}
 .bubble.under{font-size:17px;padding:9px 15px}.bubble.under i{bottom:auto;top:-6px}
 @media (max-height:480px) and (orientation:landscape){#title h1{font-size:44px;line-height:1}#title h1+p{display:none}#title .warn,#title small{font-size:12px}#play{padding:10px 40px;min-height:46px;font-size:19px}#dock{padding-bottom:8px}}

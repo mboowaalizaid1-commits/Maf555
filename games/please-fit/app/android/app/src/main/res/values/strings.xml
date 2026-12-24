@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Please Fit</string>
+    <string name="title_activity_main">Please Fit</string>
+    <string name="package_name">com.pleasefit.game</string>
+    <string name="custom_url_scheme">com.pleasefit.game</string>
+</resources>

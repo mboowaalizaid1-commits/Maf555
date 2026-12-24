@@ -1,0 +1,17 @@
+{
+  "appId": "com.pleasefit.game",
+  "appName": "Please Fit",
+  "webDir": "www",
+  "backgroundColor": "#fff3ea",
+  "android": { "backgroundColor": "#fff3ea", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1400,
+      "launchAutoHide": true,
+      "backgroundColor": "#fff3ea",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    }
+  }
+}
