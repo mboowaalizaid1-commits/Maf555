@@ -13,9 +13,11 @@ JavaScript with a bundled copy of Three.js, so there is nothing to build: open `
 | `js/share.js` | Keeps the saddest moment of each level as a picture and a short clip, and the ways to share or save them |
 | `js/sound.js` | Every other sound, and when voices play |
 | `js/words.js` | Names and everything they say |
+| `js/story.js` | Mr. Lidd: his orders, the four places, the scenes and the three endings |
 | `js/game.js` | Rules, input, cutting, saving, menus |
 
 `node test/puzzle.test.js 60 2` checks that levels 1 to 60 can be solved, for two seeds.
+`node test/story.test.js` checks the orders, the places and the endings.
 
 Progress is kept in the browser's local storage. Three.js r158 is MIT licensed; its
 deprecation warning was removed from the bundled copy.

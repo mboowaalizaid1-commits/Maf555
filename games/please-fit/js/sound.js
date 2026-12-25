@@ -107,6 +107,10 @@ window.Sound = (function () {
   S.lift = safe(() => { const t = now(); noise(t, .5, 'lowpass', 200, 900, 1, .14, .2); });
   S.drop = safe(() => { const t = now(); noise(t, .12, 'bandpass', 900, 3600, 2, .3, .06); });
   S.clang = safe(() => { const t = now(); [410, 973, 1621].forEach((f, i) => tone(t, 'triangle', f, f * .98, .7 - i * .15, .22 / (i + 1), .001)); S.chop(); });
+  /* somebody heavy on the stairs, a slip of paper, a shove */
+  S.steps = safe(() => { const t = now(); for (let i = 0; i < 4; i++) { tone(t + i * .42, 'sine', 74 - i % 2 * 9, 30, .3, .75); noise(t + i * .42, .12, 'lowpass', 260, 90, 1, .5, .004); } noise(t + 1.0, .5, 'bandpass', 620, 380, 14, .22, .1); });
+  S.paper = safe(() => { const t = now(); noise(t, .1, 'highpass', 2600, 4200, 1, .22, .01); noise(t + .11, .16, 'highpass', 3800, 2200, 1, .16, .02); });
+  S.shove = safe(() => { const t = now(); noise(t, .16, 'bandpass', 500, 1500, 1.4, .5, .02); tone(t + .08, 'sine', 190, 90, .14, .4); });
   S.parcel = safe(() => { const t = now(); [392, 523, 659, 784, 1047].forEach((f, i) => { tone(t + i * .07, 'triangle', f, f, .3, .2); tone(t + i * .07 + .03, 'sine', f * 2, f * 2, .2, .06); }); });
   S.chop = safe(() => { const t = now(); tone(t, 'sine', 140, 38, .26, 1); noise(t, .05, 'highpass', 3000, 1200, 1, .4, .001); S.squelch(1.2); });
   S.drip = safe(() => tone(now(), 'sine', rnd(700, 1100), rnd(1300, 1700), .05, .035));

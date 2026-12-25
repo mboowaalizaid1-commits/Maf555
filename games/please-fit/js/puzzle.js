@@ -292,22 +292,25 @@
   }
 
   /* next useful step from the current pieces: a placement, or a slice */
-  function advise(board, pieces, cutsLeft, canCut) {
+  function advise(board, pieces, cutsLeft, canCut, likely = () => false, ms = 1500) {
     const s = solve(board, pieces, 250000);
     if (s.ok) return { type: 'place', placements: s.placements };
     if (cutsLeft > 0) {
-      const deeper = [];
-      for (let i = 0; i < pieces.length; i++) if (canCut(i)) for (const c of cuts(pieces[i])) {
+      const deeper = [], order = pieces.map((_, i) => i).sort((a, b) => likely(b) - likely(a)); let unsure = s.ok === null;
+      for (const i of order) if (canCut(i)) for (const c of cuts(pieces[i])) {
         const next = pieces.filter((_, j) => j !== i).concat([c.a, c.b]);
-        if (solve(board, next, 20000).ok) return { type: 'cut', piece: i, cut: c };
+        const q = solve(board, next, likely(i) ? 120000 : 20000).ok; if (q) return { type: 'cut', piece: i, cut: c }; if (q === null) unsure = true;
         if (cutsLeft > 1) deeper.push([i, c, next]);
       }
       const t0 = Date.now();
       for (const [i, c, next] of deeper) {
-        if (Date.now() - t0 > 1200) break;
-        for (const half of [next.length - 1, next.length - 2]) for (const d of cuts(next[half]))
-          if (solve(board, next.filter((_, j) => j !== half).concat([d.a, d.b]), 6000).ok) return { type: 'cut', piece: i, cut: c };
+        if (Date.now() - t0 > ms) { unsure = true; break; }
+        const m = pieces.findIndex((_, j) => j !== i && likely(j)), more = m < 0 ? [] : [m - (m > i)];
+        for (const half of [...more, next.length - 1, next.length - 2]) for (const d of cuts(next[half])) {
+          const q = solve(board, next.filter((_, j) => j !== half).concat([d.a, d.b]), more.includes(half) && likely(i) ? 60000 : 6000).ok; if (q) return { type: 'cut', piece: i, cut: c }; if (q === null) unsure = true;
+        }
       }
+      if (unsure) return { type: 'unsure' }; // out of time is not the same as impossible
     }
     return { type: 'stuck' };
   }

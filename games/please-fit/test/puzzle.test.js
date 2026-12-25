@@ -8,14 +8,14 @@ for (const d of (process.argv[4] || '0,2,4,6,8,10').split(',').map(Number)) for 
   if (dt > worst) { worst = dt; worstN = n + ' at ' + d; }
   mods[L.mod] = (mods[L.mod] || 0) + 1;
   for (const p of L.pieces) assert(P.connected(p.cells) && !P.pinched(p.cells));
-  let pieces = L.pieces.map(p => p.cells), bone = L.pieces.map(p => !!p.bone), left = L.cuts, steps = 0;
+  let pieces = L.pieces.map(p => p.cells), bone = L.pieces.map(p => !!p.bone), must = L.pieces.map(p => !!(p.mustCut || p.big)), left = L.cuts, steps = 0;
   assert.strictEqual(P.solve(L.board, pieces).ok, L.mercy, `level ${n} mercy label`);
   for (;;) {
-    const a = P.advise(L.board, pieces, left, i => !bone[i]);
+    const a = P.advise(L.board, pieces, left, i => !bone[i], i => must[i]);
     if (a.type === 'place') break;
     assert.strictEqual(a.type, 'cut', `level ${n} seed ${s} d ${d} stuck (${L.mod})`);
     pieces = pieces.filter((_, i) => i !== a.piece).concat([a.cut.a, a.cut.b]);
-    bone = bone.filter((_, i) => i !== a.piece).concat([false, false]); left--; assert(left >= 0 && ++steps < 5);
+    bone = bone.filter((_, i) => i !== a.piece).concat([false, false]); must = must.filter((_, i) => i !== a.piece); left--; assert(left >= 0 && ++steps < 5);
   }
   if (n > 10 && L.mod !== 'big') { const b = by[P.grade(d)]; for (let k = 0; k < 4; k++) b.nodes += Math.log2(1 + P.solve(L.board, pieces, 150000, P.rng(k + n)).nodes) / 4; b.n++; b.pieces += L.pieces.length; b.cells += L.board.w * L.board.h - L.board.holes.size; }
 }

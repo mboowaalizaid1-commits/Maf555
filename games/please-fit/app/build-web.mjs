@@ -7,7 +7,7 @@ import JO from 'javascript-obfuscator';
 
 const SRC = path.resolve('..'), WWW = path.resolve('www');
 const COPY = ['index.html', 'style.css', 'icon.png'];
-const OBFUSCATE = ['voice.js', 'puzzle.js', 'words.js', 'sound.js', 'gore.js', 'block.js', 'world.js', 'share.js', 'game.js'];
+const OBFUSCATE = ['voice.js', 'puzzle.js', 'words.js', 'story.js', 'sound.js', 'gore.js', 'block.js', 'world.js', 'share.js', 'game.js'];
 
 // performance-safe but hard to read: rename locals, hide every string, self-defend, no console
 const OPTS = {

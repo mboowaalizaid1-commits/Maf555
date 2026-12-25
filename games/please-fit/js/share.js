@@ -27,7 +27,7 @@ window.Share = (() => {
   /* a web address is only worth printing once the game has a home of its own */
   const home = () => /^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent\.com|localhost)$|^127\./.test(location.hostname) ? (location.host + location.pathname).replace(/\/(index\.html)?$/, '') : '';
   function poster(m) {
-    const c = make(1080, 1920), g = c.getContext('2d'), P = 72; g.drawImage(m.shot, 0, 0, 1080, 1920); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    const c = make(1080, 1920), g = c.getContext('2d'), P = 72; g.drawImage(m.shot, 0, 0, 1080, 1920); g.textBaseline = 'alphabetic'; g.textAlign = 'center'; if (m.top) { g.fillStyle = PAPER; g.font = `800 76px ${FONT}`; g.fillText(m.top, 540, 220); } g.textAlign = 'left';
     g.font = `800 78px ${FONT}`; const head = wrap(g, m.title, 1080 - P * 2), subs = []; g.font = `500 40px ${FONT}`; for (const t of m.lines) subs.push(...wrap(g, t, 1080 - P * 2)); const H = 92 + head.length * 84 + (subs.length ? 14 + subs.length * 52 : 0) + 118, y0 = 1920 - H;
     g.fillStyle = PAPER; g.fillRect(0, y0, 1080, H); g.beginPath(); for (let x = 0; x <= 1080; x += 60) g.lineTo(x, y0 - (x / 60 % 2 ? 22 : 0)); g.lineTo(1080, y0 + 2); g.lineTo(0, y0 + 2); g.fill();
     let y = y0 + 112; g.fillStyle = INK; g.font = `800 78px ${FONT}`; for (const t of head) { g.fillText(t, P, y); y += 84; } y -= 6; g.fillStyle = '#7c3a44'; g.font = `500 40px ${FONT}`; for (const t of subs) { g.fillText(t, P, y); y += 52; }
@@ -37,6 +37,11 @@ window.Share = (() => {
 
   /* ---------- moments: the highest score is the one worth keeping ---------- */
   S.snap = (score, delay, title, lines = []) => { queue.push({ score, t: delay, title, lines }); };
+  /* a drawn scene instead of a photograph, for the endings */
+  S.card = (svg, title, lines) => {
+    const shot = make(810, 1440), g = shot.getContext('2d'), bg = (svg.match(/height="240" fill="(#[0-9a-f]+)"/) || [])[1] || INK, m = best = { score: 999, title, lines, shot, head: 'Your ending', top: 'How did yours end?' }; g.fillStyle = bg; g.fillRect(0, 0, 810, 1440); const im = new Image();
+    m.ready = new Promise(r => { im.onload = () => { g.drawImage(im, 0, 0, 720, 480, -97, 235, 1005, 670); r(); }; im.onerror = r; }); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg width="720" height="480" '));
+  };
   S.addLine = t => { if (best) best.lines.push(t); };
 
   /* ---------- clips ---------- */
@@ -67,9 +72,9 @@ window.Share = (() => {
   };
 
   /* ---------- the share page ---------- */
-  S.has = () => !!best; S.heading = () => best.score > 30 ? 'Your saddest moment' : 'Your kindest moment'; S.title = () => best && best.title; S.thumb = () => { const c = make(162, 288); c.getContext('2d').drawImage(best.shot, 0, 0, 162, 288); return c.toDataURL('image/jpeg', .8); };
+  S.has = () => !!best; S.heading = () => best.head ? best.head : best.score > 30 ? 'Your saddest moment' : 'Your kindest moment'; S.title = () => best && best.title; S.thumb = () => { const c = make(162, 288); c.getContext('2d').drawImage(best.shot, 0, 0, 162, 288); return c.toDataURL('image/jpeg', .8); };
   S.files = async () => {
-    const m = best; try { await Promise.race([Promise.all([document.fonts.load(`800 78px Rubik`), document.fonts.load(`500 40px Rubik`), document.fonts.load('64px "Rubik Wet Paint"')]), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+    const m = best; await m.ready; try { await Promise.race([Promise.all([document.fonts.load(`800 78px Rubik`), document.fonts.load(`500 40px Rubik`), document.fonts.load('64px "Rubik Wet Paint"')]), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
     const blob = await new Promise(r => poster(m).toBlob(r, 'image/jpeg', .92)); return { image: new File([blob], 'please-fit.jpg', { type: 'image/jpeg' }) };
   };
   S.clipFile = async () => { if (roll) { roll.end = Math.min(roll.end, roll.t); } await busy; return clip && new File([clip.blob], 'please-fit.' + (/mp4/.test(clip.blob.type) ? 'mp4' : 'webm'), { type: clip.blob.type }); };

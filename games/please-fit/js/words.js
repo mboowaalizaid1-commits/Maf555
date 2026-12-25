@@ -37,7 +37,7 @@ window.Words = (function () {
     hope: ['All done?', 'Owie all gone? Up?', 'Hold hand?'], betrayed: ['You said ALL DONE', 'NOOO'], pause: ['...all done?', 'Want go home.'], comfort: ['I kiss it better, {f}.', 'You have my blankie.'],
     reachHalf: ['Mine. That mine.', 'Put back on?'], petHurt: ['...pats?', 'You sorry?'], lost: ['{f} all gone?', 'Where {f} go?', 'Turn it off now. Give {f} back.'], overGrinder: ['Is it a slide?', 'Dark in there.'], volunteer: ['{f}? {f}!! Come back!', 'Me go too! Me go with {f}!'],
     beg: ['Me? Me go home?', 'Up? Pick up?'], broke: ['No hearts? I has one. Here.', 'Up? ...No up?'], sendoff: ['Bye bye {f}! Come back!'], gift: ['I bringed you this.'], tool_scissors: ['Snip snip! Arts and crafts!'], tool_guillotine: ['Is it a swing?'], tool_wire: ['String!'],
-    spared: ['All done. All done. Up?'], misses: ['Where {f}?', 'When {f} come back?'], sewn: ['Itchy.'], leftover: ['Me too?'] };
+    spared: ['All done. All done. Up?'], boss: ['Big hat.', 'Who dat?'], bossNice: ['Hewwo up there!'], wanted: ['Me go up?'], condemned: ['Is that my name? Yay!'], lastShift: ['We came back!'], hide: ['No see me.', '{f}! Hide me!'], thief: ['Mine! Shiny!', 'Hee hee hee!'], caught: ['Again! Again!'], heavy: ['Too big.'], ran: ['Bye bye {f}!'], misses: ['Where {f}?', 'When {f} come back?'], sewn: ['Itchy.'], leftover: ['Me too?'] };
 
   const shared = {
     pet: ['Oh... that\'s nice.', 'Hehe, tickles!', 'Again? Please?', 'You have warm hands.', '♥'],
@@ -77,6 +77,21 @@ window.Words = (function () {
     broke: ['You ran out. On me.', "It's all right. You'd have let me go if you could. Right?", 'Not even one left? Check again. Please check again.', 'You spent them on HATS?'],
     sendoff: ['Go, {f}! Go! Don\'t look back!', "I'm glad it was {f}. I am. I'm glad.", 'Tell them about me, {f}.', 'Wait. What about me?'],
     gift: ['You let me go. I brought you this.', 'I saved up. It\'s for you.', 'I owed you one. {n} always pays back.'],
+    /* Mr. Lidd, and what they do about him */
+    boss: ['Is that HIM?', 'Don\'t look up. Don\'t look up.', 'He smells like the tin.', 'He counts us, you know.', 'Everyone act tasty. NO. Act NOT tasty.'],
+    bossNice: ['He sounds cheerful. That\'s worse.', 'He never says thank you. He says "good hands".', 'Who\'s upstairs?'],
+    wanted: ['Me? Upstairs? ...Why me?', "I don't want the good chair.", 'What does he want me FOR?'],
+    condemned: ['What does it say? ...What does it say about ME?', 'I can read, you know.', "You don't have to do what the paper says.", 'I only told ONE joke.'],
+    lastShift: ['We came back. All of us. For you.', "You opened the door once. Now it's our turn.", "We're not here for the tin."],
+    hide: ["{f}! {f}, don't let them see me!", "I'm not here. I'm a cushion.", 'Shh. Shh shh shh.'],
+    shield: ['You\'ll have to go through ME.', 'Leave {f} alone!', 'No. Not {f}. Pick again.'],
+    thief: ['MINE NOW!', "You can't cut what you can't CATCH!", 'I got it! I got it! What do I do with it?!'],
+    caught: ['Worth a try.', 'Aw.', 'I nearly saved everyone.', 'So close. SO close.'],
+    heavy: ['It\'s... so... heavy...', 'My arms. My tiny arms.'],
+    swap: ['Cut ME. Not {f}.', "{f} has somebody waiting. I don't.", "I'm bigger. It'll hurt me less. Probably."],
+    cover: ['GO, {f}! While they\'re busy!', "Run, {f}! Don't stop!", 'Look at ME! Look over HERE!'],
+    ran: ['RUN, {f}! RUUUN!', '{f} made it. {f} MADE it!'],
+    instead: ['Not {f}. Me.', "It's all right, {f}. Close your eyes.", 'Go home, {f}.'],
     /* first sight of whatever is in your hand */
     tool_scissors: ['Those are for PAPER.', "You're not supposed to run with... oh no. Oh no."],
     tool_razor: ['I just need a trim. A TRIM.', "That's very shiny. Why is it so shiny?"],
@@ -121,6 +136,35 @@ window.Words = (function () {
     'Three days old.': 'A drawing. It is you, holding them. You are both smiling.'
   };
 
+  /* and from the ones who got to go home */
+  const cards = {
+    'Learning to whistle.': "I've got the whole tune now. Open your window around six and you'll hear it.",
+    'Collects bottle caps.': "Number one hundred! It was on your own doorstep. I took it. Hope that's all right.",
+    'Afraid of the dark.': "I slept with the light off. All night. I thought you'd want to know.",
+    'Writes to their mum every Sunday.': "Mum says thank you. She says it eleven times. She underlined it.",
+    'Just got engaged.': "We did it in spring! There was a chair for you. We put a hat on it.",
+    'Has never seen the sea.': "It's louder than everyone says. I stood in it for an hour.",
+    'Saves the last bite for someone else.': "There's half a biscuit in this envelope. It was a whole one when I started writing.",
+    'Hums when nervous.': "I haven't hummed in a week. Then I missed it, so I hummed anyway.",
+    'It is their birthday today.': "They HAD planned a surprise. I was only a day late for it. I cried on the cake.",
+    'Wants to open a bakery.': "We open on Monday. The chair by the window is yours. Nobody else is allowed.",
+    'Still sleeps with a night light.': "I left the little light on for you this time.",
+    'Names every spider they meet.': "Gerald had babies. Four hundred. I'm running out of names. Can I use yours?",
+    'Counts stars to fall asleep.': "I got all the way to a thousand. Then I started again, for fun.",
+    'Always waves back.': "If you see somebody waving from the hill, that's me. Every morning. Wave back.",
+    'Knits tiny scarves.': "Yours is finished. Blue. It might be small. Everything I make is small.",
+    'Told everyone today would be great.': "I told you it would be great.",
+    'Practises smiling in the mirror.': "I don't need the mirror any more. It just happens now.",
+    'Has one good joke.': "I have TWO good jokes now. The second one is about you. It's a nice one.",
+    'Keeps a list of favourite clouds.': "New number one. It looked like an open hand.",
+    'Finally made a friend.': "We moved in together. We argue about the window. It's wonderful.",
+    'Was going to call home tonight.': "I called. We talked until it got light.",
+    'Never been picked first before.': "They pick teams here on Saturdays. I was second! SECOND!",
+    'Believes people are good.': "Everyone said I was silly. Then I told them about you.",
+    'Has a tiny garden.': "The small one on the left came up. It's a sunflower. It's taller than me.",
+    'Three days old.': "A drawing. It is you, waving. Your hands are very big. There is a sun."
+  };
+
   const notes = {
     1: 'Welcome to the packing room. Drag the little ones into the tin. Tap one to turn it. Leave no gaps.',
     2: 'You won\'t need everyone today. Fill the tin. We\'ll talk about the rest.',
@@ -140,8 +184,7 @@ window.Words = (function () {
     night: ['The lights are out. Follow the eyes.'], runners: ['They saw the tin. Catch them.'], bones: ['Hard ones in this batch. Bone all through.'],
     rush: ['Rush order. Finish before the bell for double meat.'], big: ['Another big one. It asked if there would be snacks.']
   };
-  const chapters = ["Grandma's table", 'The back room', 'Theatre two', 'The cellar', 'The furnace'];
 
   const P = (typeof Puzzle !== 'undefined') ? Puzzle : null;
-  return { letters, names, babyNames, facts, kinds, baby, shared, notes, generic, chapters, kindList: Object.keys(kinds), pick: a => a[Math.floor(Math.random() * a.length)] };
+  return { letters, cards, names, babyNames, facts, kinds, baby, shared, notes, generic, kindList: Object.keys(kinds), pick: a => a[Math.floor(Math.random() * a.length)] };
 })();
