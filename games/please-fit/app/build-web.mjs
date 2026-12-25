@@ -7,7 +7,7 @@ import JO from 'javascript-obfuscator';
 
 const SRC = path.resolve('..'), WWW = path.resolve('www');
 const COPY = ['index.html', 'style.css', 'icon.png'];
-const OBFUSCATE = ['voice.js', 'puzzle.js', 'words.js', 'story.js', 'sound.js', 'gore.js', 'block.js', 'world.js', 'share.js', 'game.js'];
+const OBFUSCATE = ['voice.js', 'puzzle.js', 'words.js', 'story.js', 'sound.js', 'gore.js', 'block.js', 'world.js', 'share.js', 'film.js', 'game.js'];
 
 // performance-safe but hard to read: rename locals, hide every string, self-defend, no console
 const OPTS = {
@@ -34,7 +34,7 @@ fs.mkdirSync(path.join(WWW, 'js'), { recursive: true });
 fs.mkdirSync(path.join(WWW, 'lib'), { recursive: true });
 
 for (const f of COPY) fs.copyFileSync(path.join(SRC, f), path.join(WWW, f));
-fs.copyFileSync(path.join(SRC, 'lib', 'three.min.js'), path.join(WWW, 'lib', 'three.min.js'));
+for (const f of ['three.min.js', 'rubik.woff2', 'rubik-wet-paint.woff2', 'FONTS-OFL.txt']) fs.copyFileSync(path.join(SRC, 'lib', f), path.join(WWW, 'lib', f));
 
 let before = 0, after = 0;
 const HOOKS = /\n\s*Object\.assign\(G, \{ start, S: \(\) => S, _: \{[^}]*\} \}\);/;
